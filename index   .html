@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keuangan Anak Kos Mandiri ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink)}h1,h2,h3{font-family:'Plus Jakarta Sans',sans-serif}
+:root{--bg:#FDFBF7;--primary:#84A59D;--dark:#5E8279;--accent:#F6BD60}
+[data-theme="pink"]{--bg:#FFF9FB;--primary:#F7A8B8;--dark:#D96A8A;--accent:#FFC9C0}
+[data-theme="lilac"]{--bg:#FAF8FF;--primary:#9B8EC7;--dark:#796BA8;--accent:#C9B8E8}
+[data-theme="peach"]{--bg:#FFFBF5;--primary:#F28482;--dark:#D96462;--accent:#F6BD60}
+[data-theme="blue"]{--bg:#F7FAFF;--primary:#7A9CC6;--dark:#5A7FA8;--accent:#A8C5E8}
+[data-theme="mocha"]{--bg:#FBF7F2;--primary:#B08968;--dark:#8A6A4F;--accent:#DDB892}
+.btn-primary{background:var(--primary);color:#fff}.card{background:#fff;border-radius:1.25rem;box-shadow:0 4px 20px rgba(0,0,0,.05);padding:1rem}
+.tab-active{background:var(--primary)!important;color:#fff!important}.theme-dot{width:36px;height:36px;border-radius:9999px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}.theme-dot.active{outline:3px solid var(--primary)}</style></head>
+<body class="min-h-screen pb-28">
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b p-3">
+<div class="max-w-5xl mx-auto flex flex-wrap gap-2 items-center justify-between">
+<div><h1 class="text-xl font-extrabold">✨ <span id="appTitle">Keuangan Anak Kos Mandiri</span> <button onclick="editTitle()" class="text-xs bg-stone-100 px-2 py-1 rounded-full">✏️ Edit</button></h1><p class="text-xs text-stone-500">Financial Tracker • Saving Challenge • Budget • Hutang Cicilan</p></div>
+<div class="flex gap-2 items-center"><span class="text-xs bg-white border px-3 py-1.5 rounded-full">📅 Gajian tgl <select id="payday" onchange="setPayday(this.value)" class="font-bold"></select> <span id="cycleLabel" class="font-medium"></span> <span id="countdown" class="font-bold" style="color:var(--dark)"></span></span><button onclick="openTheme()" class="text-sm px-3 py-1.5 rounded-full border">🎨 Tema</button><button onclick="openTx()" class="btn-primary px-4 py-2 rounded-full font-bold text-sm">➕ Catat</button></div>
+</div></header>
+
+<!-- Theme Modal -->
+<div id="themeModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center justify-center p-4"><div class="bg-white w-full max-w-md rounded-3xl p-5">
+<h3 class="font-bold text-lg">Pilih Tema Aesthetic 🎨</h3><p class="text-xs text-stone-500 mb-4">Klik salah satu, langsung berubah semua warnanya.</p>
+<div class="grid grid-cols-3 gap-3 text-center text-xs">
+<div onclick="setTheme('sage',this)"><div class="theme-dot active mx-auto" style="background:#84A59D"></div>Sage Matcha</div>
+<div onclick="setTheme('pink',this)"><div class="theme-dot mx-auto" style="background:#F7A8B8"></div>Pink Blush</div>
+<div onclick="setTheme('lilac',this)"><div class="theme-dot mx-auto" style="background:#9B8EC7"></div>Lilac Dream</div>
+<div onclick="setTheme('peach',this)"><div class="theme-dot mx-auto" style="background:#F28482"></div>Peach Sorbet</div>
+<div onclick="setTheme('blue',this)"><div class="theme-dot mx-auto" style="background:#7A9CC6"></div>Blue Sky</div>
+<div onclick="setTheme('mocha',this)"><div class="theme-dot mx-auto" style="background:#B08968"></div>Mocha Latte</div>
+</div><button onclick="closeTheme()" class="w-full mt-4 btn-primary py-2.5 rounded-xl font-bold">Simpan Tema</button></div></div>
+
+<main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+<!-- Dashboard -->
+<section id="tab-dashboard">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+<div class="card"><p class="text-xs text-stone-500">Total Saldo</p><h2 id="totalSaldo" class="text-lg font-extrabold">Rp 0</h2></div>
+<div class="card"><p class="text-xs text-stone-500">Pemasukan Periode</p><h2 id="totalIn" class="text-lg font-extrabold text-emerald-600">Rp 0</h2></div>
+<div class="card"><p class="text-xs text-stone-500">Pengeluaran Periode</p><h2 id="totalOut" class="text-lg font-extrabold text-rose-500">Rp 0</h2></div>
+<div class="card"><p class="text-xs text-stone-500">Sisa Hutang</p><h2 id="totalDebt" class="text-lg font-extrabold text-amber-600">Rp 0</h2></div>
+</div>
+<div class="grid md:grid-cols-2 gap-3">
+<div class="card"><h3 class="font-bold">Pengeluaran per Kategori</h3><canvas id="chartCat" height="180"></canvas></div>
+<div class="card"><h3 class="font-bold">Pemasukan vs Pengeluaran</h3><canvas id="chartBar" height="180"></canvas></div>
+</div>
+<div class="card"><h3 class="font-bold mb-2">Transaksi Terbaru</h3><div id="recentTx"></div></div>
+</section>
+
+<!-- Other tabs container -->
+<section id="tab-transaksi" class="hidden card"><h3 class="font-bold mb-3">Semua Transaksi</h3><div class="flex gap-2 mb-3"><input id="searchTx" oninput="render()" placeholder="Cari transaksi..." class="flex-1 border rounded-xl px-3 py-2"><select id="filterTx" onchange="render()" class="border rounded-xl px-2"><option value="all">Semua</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option><option value="saving">Nabung</option></select></div><div id="allTx"></div></section>
+
+<section id="tab-akun" class="hidden"><div class="card"><h3 class="font-bold mb-3">Akun / Dompet 💳</h3><div id="accList" class="space-y-2"></div><button onclick="addAccount()" class="mt-3 btn-primary px-4 py-2 rounded-full font-bold text-sm">+ Tambah Akun</button></div></section>
+
+<section id="tab-budget" class="hidden"><div class="card"><h3 class="font-bold mb-3">Budget Bulanan 🎯</h3><div id="budgetList" class="space-y-3"></div><button onclick="addBudget()" class="mt-3 btn-primary px-4 py-2 rounded-full font-bold text-sm">+ Tambah Budget</button></div></section>
+
+<section id="tab-nabung" class="hidden"><div class="card"><h3 class="font-bold mb-3">Nabung / Saving Goals 🏆</h3><div id="goalList" class="space-y-3"></div><button onclick="addGoal()" class="mt-3 btn-primary px-4 py-2 rounded-full font-bold text-sm">+ Tambah Goal</button><div class="mt-4"><h4 class="font-bold">Saving Challenge 100 Hari</h4><p class="text-xs text-stone-500">Klik kotak kalau sudah nabung hari itu.</p><div id="challengeGrid" class="grid grid-cols-10 gap-1 mt-2"></div><p id="challengeInfo" class="text-sm font-bold mt-2"></p></div></div></section>
+
+<section id="tab-hutang" class="hidden"><div class="card"><h3 class="font-bold">Hutang & Piutang + Cicilan 🤝</h3><p class="text-xs text-stone-500 mb-3">Bisa bayar lunas langsung ATAU nyicil per minggu / per bulan. Sisa hutang & progress otomatis kehitung.</p><div id="debtList" class="space-y-3"></div><button onclick="addDebt()" class="mt-3 btn-primary px-4 py-2 rounded-full font-bold text-sm">+ Tambah Hutang / Piutang</button></div></section>
+
+<section id="tab-belanja" class="hidden"><div class="card"><h3 class="font-bold mb-3">Daftar Belanja Bulanan 🛒</h3><div id="shopList" class="space-y-2"></div><button onclick="addShop()" class="mt-3 btn-primary px-4 py-2 rounded-full font-bold text-sm">+ Tambah Belanja</button></div></section>
+</main>
+
+<nav class="fixed bottom-0 left-0 right-0 bg-white border-t z-40"><div class="max-w-5xl mx-auto grid grid-cols-7 text-center text-[11px] py-2">
+<button onclick="showTab('dashboard',this)" class="tab-btn tab-active rounded-xl py-1">🏠<br>Dashboard</button>
+<button onclick="showTab('transaksi',this)" class="tab-btn rounded-xl py-1">💸<br>Transaksi</button>
+<button onclick="showTab('akun',this)" class="tab-btn rounded-xl py-1">💳<br>Akun</button>
+<button onclick="showTab('budget',this)" class="tab-btn rounded-xl py-1">🎯<br>Budget</button>
+<button onclick="showTab('nabung',this)" class="tab-btn rounded-xl py-1">🏆<br>Nabung</button>
+<button onclick="showTab('hutang',this)" class="tab-btn rounded-xl py-1">🤝<br>Hutang</button>
+<button onclick="showTab('belanja',this)" class="tab-btn rounded-xl py-1">🛒<br>Belanja</button>
+</div></nav>
+
+<!-- Tx Modal -->
+<div id="txModal" class="hidden fixed inset-0 bg-black/40 z-50 flex items-end justify-center p-4"><div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3">
+<h3 class="font-bold">Catat Transaksi</h3>
+<select id="txType" class="w-full border rounded-xl px-3 py-2"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option><option value="saving">Nabung</option></select>
+<input id="txAmount" type="number" placeholder="Nominal Rp" class="w-full border rounded-xl px-3 py-2">
+<input id="txNote" placeholder="Catatan: Gaji, Jajan, Gamis, Gofood..." class="w-full border rounded-xl px-3 py-2">
+<select id="txAcc" class="w-full border rounded-xl px-3 py-2"></select>
+<input id="txDate" type="date" class="w-full border rounded-xl px-3 py-2">
+<div class="flex gap-2"><button onclick="saveTx()" class="flex-1 btn-primary py-2.5 rounded-xl font-bold">Simpan</button><button onclick="closeTx()" class="flex-1 border py-2.5 rounded-xl">Batal</button></div></div></div>
+
+<script>
+let state=JSON.parse(localStorage.getItem('ayy_finance_v2')||'null')||{title:'Keuangan Anak Kos Mandiri',payday:25,theme:'sage',accounts:[{id:'1',name:'Cash',emoji:'💵',balance:0},{id:'2',name:'Bank',emoji:'🏦',balance:0}],tx:[],budgets:[],goals:[{id:'g1',name:'Gamis Lebaran',target:300000,current:0,deadline:'2026-04-01'}],debts:[],shop:[],challenge:Array(100).fill(false)};
+function save(){localStorage.setItem('ayy_finance_v2',JSON.stringify(state))}
+function rp(n){return 'Rp '+(n||0).toLocaleString('id-ID')}
+function showTab(name,el){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('tab-'+name).classList.remove('hidden');document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('tab-active'));if(el)el.classList.add('tab-active');render()}
+function openTheme(){document.getElementById('themeModal').classList.remove('hidden')}
+function closeTheme(){document.getElementById('themeModal').classList.add('hidden')}
+function setTheme(t,el){state.theme=t;document.documentElement.setAttribute('data-theme',t==='sage'?'':t);document.querySelectorAll('.theme-dot').forEach(d=>d.classList.remove('active'));if(el)el.querySelector('.theme-dot').classList.add('active');save()}
+function editTitle(){let n=prompt('Ganti judul aplikasi:',state.title);if(n){state.title=n;save();render()}}
+function setPayday(v){state.payday=+v;save();render()}
+function openTx(){document.getElementById('txAcc').innerHTML=state.accounts.map(a=>`<option value="${a.id}">${a.emoji} ${a.name}</option>`).join('');document.getElementById('txDate').value=new Date().toISOString().slice(0,10);document.getElementById('txModal').classList.remove('hidden')}
+function closeTx(){document.getElementById('txModal').classList.add('hidden')}
+function saveTx(){let amt=+document.getElementById('txAmount').value;if(!amt)return alert('Isi nominal dulu');let type=document.getElementById('txType').value;let acc=state.accounts.find(a=>a.id===document.getElementById('txAcc').value);if(acc){if(type==='income'||type==='saving')acc.balance+=amt;else acc.balance-=amt}state.tx.unshift({id:Date.now(),type,amount:amt,note:document.getElementById('txNote').value||'Transaksi',date:document.getElementById('txDate').value});save();closeTx();render();alert('Tersimpan! ✨')}
+function addAccount(){let n=prompt('Nama akun (Cash/Bank/E-Wallet):');if(!n)return;let s=+prompt('Saldo awal:')||0;state.accounts.push({id:Date.now(),name:n,emoji:'💳',balance:s});save();render()}
+function addBudget(){let n=prompt('Kategori budget (Jajan/Gofood/Gamis):');if(!n)return;let b=+prompt('Budget per bulan Rp:')||0;state.budgets.push({id:Date.now(),name:n,limit:b});save();render()}
+function addGoal(){let n=prompt('Nama goal (Gamis Lebaran / Dana Darurat):');if(!n)return;let t=+prompt('Target Rp:')||0;state.goals.push({id:Date.now(),name:n,target:t,current:0});save();render()}
+function topupGoal(id){let g=state.goals.find(x=>x.id==id);let a=+prompt('Top up berapa Rp?')||0;g.current+=a;save();render()}
+function addDebt(){let person=prompt('Hutang ke siapa / Piutang dari siapa? (misal: Paylater Shopee)');if(!person)return;let total=+prompt('Total hutang Rp:')||0;let mode=prompt('Mau bayar gimana? ketik: lunas / cicil');let per=0;if(mode==='cicil')per=+prompt('Cicilan per periode Rp (misal 50000):')||0;let due=prompt('Jatuh tempo (YYYY-MM-DD):')||new Date().toISOString().slice(0,10);state.debts.push({id:Date.now(),person,total,paid:0,per,due,mode:mode||'lunas',history:[]});save();render();alert('Hutang ditambah! Bisa dicicil pakai tombol Bayar Cicilan.')}
+function payDebt(id){let d=state.debts.find(x=>x.id==id);let a=+prompt('Bayar cicilan berapa Rp? Sisa: '+rp(d.total-d.paid))||0;if(a<=0)return;let accId=prompt('Potong dari akun mana? Ketik nama akun: '+state.accounts.map(a=>a.name).join(', '));let acc=state.accounts.find(a=>a.name.toLowerCase()===accId.toLowerCase())||state.accounts[0];if(acc)acc.balance-=a;d.paid+=a;d.history.push({date:new Date().toISOString().slice(0,10),amount:a,rest:d.total-d.paid});state.tx.unshift({id:Date.now(),type:'expense',amount:a,note:'Cicilan hutang: '+d.person,date:new Date().toISOString().slice(0,10)});save();render();alert('Cicilan terbayar! Sisa: '+rp(d.total-d.paid))}
+function addShop(){let n=prompt('Nama barang belanja:');if(!n)return;let p=+prompt('Harga estimasi Rp:')||0;state.shop.push({id:Date.now(),name:n,price:p,bought:false});save();render()}
+let chart1,chart2;
+function render(){
+document.getElementById('appTitle').textContent=state.title;
+document.documentElement.setAttribute('data-theme',state.theme==='sage'?'':state.theme);
+let paydaySel=document.getElementById('payday');paydaySel.innerHTML='';for(let i=1;i<=31;i++){let o=document.createElement('option');o.value=i;o.textContent=i;if(i==state.payday)o.selected=true;paydaySel.appendChild(o)}
+let now=new Date(),y=now.getFullYear(),m=now.getMonth();let cycleStart=new Date(y,m,state.payday);if(now.getDate()<state.payday)cycleStart=new Date(y,m-1,state.payday);let cycleEnd=new Date(cycleStart);cycleEnd.setMonth(cycleEnd.getMonth()+1);cycleEnd.setDate(cycleEnd.getDate()-1);
+document.getElementById('cycleLabel').textContent=cycleStart.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' - '+cycleEnd.toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+let diff=Math.ceil((new Date(y,m,state.payday)-now)/86400000);if(diff<0)diff+=30;document.getElementById('countdown').textContent='H-'+diff+' 🎉';
+let inc=state.tx.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);let out=state.tx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+document.getElementById('totalSaldo').textContent=rp(state.accounts.reduce((s,a)=>s+a.balance,0));
+document.getElementById('totalIn').textContent=rp(inc);document.getElementById('totalOut').textContent=rp(out);
+document.getElementById('totalDebt').textContent=rp(state.debts.reduce((s,d)=>s+(d.total-d.paid),0));
+let f=document.getElementById('filterTx').value||'all',q=(document.getElementById('searchTx').value||'').toLowerCase();
+let filtered=state.tx.filter(t=>(f==='all'||t.type===f)&&t.note.toLowerCase().includes(q));
+let txHtml=filtered.slice(0,20).map(t=>`<div class="flex justify-between border-b py-2 text-sm"><span>${t.type==='income'?'🟢':t.type==='saving'?'🔵':'🔴'} ${t.note} • ${t.date}</span><b>${t.type==='income'?'+':'-'}${rp(t.amount)}</b></div>`).join('')||'<p class="text-sm text-stone-400">Belum ada transaksi. Klik + Catat.</p>';
+document.getElementById('recentTx').innerHTML=txHtml;document.getElementById('allTx').innerHTML=txHtml;
+document.getElementById('accList').innerHTML=state.accounts.map(a=>`<div class="flex justify-between border rounded-xl px-3 py-2"><span>${a.emoji} ${a.name}</span><b>${rp(a.balance)}</b></div>`).join('');
+document.getElementById('budgetList').innerHTML=state.budgets.map(b=>{let used=state.tx.filter(t=>t.type==='expense'&&t.note.toLowerCase().includes(b.name.toLowerCase())).reduce((s,t)=>s+t.amount,0);let p=b.limit?Math.min(100,used/b.limit*100):0;return `<div><div class="flex justify-between text-sm"><b>${b.name}</b><span>${rp(used)} / ${rp(b.limit)}</span></div><div class="h-2 bg-stone-100 rounded-full overflow-hidden"><div class="h-full" style="width:${p}%;background:var(--primary)"></div></div><p class="text-xs">Sisa ${rp(Math.max(0,b.limit-used))} • ${Math.round(p)}%</p></div>`}).join('')||'Belum ada budget.';
+document.getElementById('goalList').innerHTML=state.goals.map(g=>{let p=g.target?Math.round(g.current/g.target*100):0;return `<div class="border rounded-xl p-3"><div class="flex justify-between"><b>${g.name}</b><span>${p}%</span></div><div class="h-2 bg-stone-100 rounded-full overflow-hidden mt-1"><div class="h-full" style="width:${p}%;background:var(--primary)"></div></div><p class="text-xs mt-1">${rp(g.current)} / ${rp(g.target)} • Sisa ${rp(g.target-g.current)}</p><button onclick="topupGoal('${g.id}')" class="mt-2 px-3 py-1 rounded-full text-xs font-bold text-white" style="background:var(--primary)">+ Top Up</button></div>`}).join('');
+document.getElementById('debtList').innerHTML=state.debts.map(d=>{let rest=d.total-d.paid;let p=d.total?Math.round(d.paid/d.total*100):0;return `<div class="border rounded-xl p-3"><div class="flex justify-between"><b>🤝 ${d.person}</b><span class="text-xs px-2 py-1 rounded-full ${rest<=0?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${rest<=0?'LUNAS ✅':'Sisa '+rp(rest)}</span></div><p class="text-xs mt-1">Total ${rp(d.total)} • Sudah dibayar ${rp(d.paid)} • ${d.mode==='cicil'?'Cicil '+rp(d.per)+' / periode':'Bayar sekali'} • Jatuh tempo ${d.due}</p><div class="h-2 bg-stone-100 rounded-full overflow-hidden mt-2"><div class="h-full" style="width:${p}%;background:var(--primary)"></div></div><p class="text-xs">${p}% terbayar</p><div class="flex gap-2 mt-2"><button onclick="payDebt(${d.id})" class="px-3 py-1.5 rounded-full text-xs font-bold text-white" style="background:var(--primary)">💸 Bayar Cicilan</button><button onclick="alert('Riwayat:\\n'+(d.history.map(h=>h.date+' - '+rp(h.amount)+' - sisa '+rp(h.rest)).join('\\n')||'Belum ada cicilan'))" class="px-3 py-1.5 rounded-full text-xs border">📜 Riwayat Cicilan</button></div></div>`}).join('')||'Belum ada hutang.';
+document.getElementById('shopList').innerHTML=state.shop.map(s=>`<div class="flex justify-between border rounded-xl px-3 py-2 text-sm"><label><input type="checkbox" ${s.bought?'checked':''} onchange="toggleShop(${s.id})"> ${s.name}</label><b>${rp(s.price)}</b></div>`).join('')||'Belum ada belanja.';
+let ch=document.getElementById('challengeGrid');ch.innerHTML='';state.challenge.forEach((v,i)=>{let b=document.createElement('button');b.textContent=i+1;b.className='text-[10px] py-1 rounded '+(v?'text-white':'bg-stone-100');b.style.background=v?'var(--primary)':'';b.onclick=()=>{state.challenge[i]=!state.challenge[i];save();render()};ch.appendChild(b)});let done=state.challenge.filter(Boolean).length;document.getElementById('challengeInfo').textContent=done+'/100 hari sudah dicentang • '+done+'%';
+// charts
+let byCat={};state.tx.filter(t=>t.type==='expense').forEach(t=>{byCat[t.note]=(byCat[t.note]||0)+t.amount});
+if(chart1)chart1.destroy();if(chart2)chart2.destroy();
+chart1=new Chart(document.getElementById('chartCat'),{type:'doughnut',data:{labels:Object.keys(byCat),datasets:[{data:Object.values(byCat),backgroundColor:['#84A59D','#F28482','#F6BD60','#9B8EC7','#7A9CC6','#B08968']}]},options:{plugins:{legend:{position:'bottom'}}}});
+chart2=new Chart(document.getElementById('chartBar'),{type:'bar',data:{labels:['Pemasukan','Pengeluaran'],datasets:[{data:[inc,out],backgroundColor:['#84A59D','#F28482']}]},options:{plugins:{legend:{display:false}}}});
+}
+function toggleShop(id){let s=state.shop.find(x=>x.id==id);s.bought=!s.bought;save();render()}
+render();
+</script></body></html>
